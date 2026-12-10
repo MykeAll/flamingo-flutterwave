@@ -1,0 +1,9 @@
+ The above image is the structure of the api but I've not been given the full content yet, it is just for your awareness. Although we are still looking forward to use either swagger or postman but we've not made the choice yet because we are both new to it.
+
+Also, on the ORDER TRACKING Screen, they said we should remove the vendor processing because the assumption is that during the Vendors registration, the vendor would have picked a date of availability but if the vendor has an existing event eg. 100 chairs, using requested for 40chairs, the algorithm should just deduct 40 out of 100chairs and still display on the Home screen that Such Vendor is still able so no need of Vendor processing.
+
+I have also created the folder assets/branding.
+
+
+
+Now, LET'S CONTINUE step by step with a speed of FLASSSSSHHHHH!!!

@@ -1,0 +1,429 @@
+import React from "react";
+import { Tabs } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+
+import { COLORS } from "../../constants/colors";
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+
+        // =====================================================
+        // FLAMINGO BRAND NAVIGATION COLORS
+        // =====================================================
+
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.textMuted,
+
+        // =====================================================
+        // TAB BAR
+        // =====================================================
+
+        tabBarStyle: {
+          height: 68,
+          paddingTop: 8,
+          paddingBottom: 8,
+
+          backgroundColor: COLORS.white,
+
+          borderTopWidth: 1,
+          borderTopColor: COLORS.border,
+        },
+
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "600",
+        },
+      }}
+    >
+      {/* =====================================================
+          HOME
+      ===================================================== */}
+
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Home",
+
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="home-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      {/* =====================================================
+          SEARCH
+      ===================================================== */}
+
+      <Tabs.Screen
+        name="search"
+        options={{
+          title: "Search",
+
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="search-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      {/* =====================================================
+          DISCOVER
+      ===================================================== */}
+
+      <Tabs.Screen
+        name="discover"
+        options={{
+          title: "Discover",
+
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="sparkles-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      {/* =====================================================
+          CART
+      ===================================================== */}
+
+      <Tabs.Screen
+        name="cart"
+        options={{
+          title: "Cart",
+
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="cart-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      {/* =====================================================
+          PROFILE
+      ===================================================== */}
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="person-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}
+
+
+// import React from "react";
+// import { Tabs } from "expo-router";
+// import { Ionicons } from "@expo/vector-icons";
+
+// import { COLORS } from "../../constants/colors";
+
+// export default function TabsLayout() {
+//   return (
+//     <Tabs
+//       screenOptions={{
+//         headerShown: false,
+
+//         tabBarActiveTintColor: COLORS.primary,
+//         tabBarInactiveTintColor: COLORS.textLight,
+
+//         tabBarStyle: {
+//           height: 68,
+//           paddingTop: 8,
+//           paddingBottom: 8,
+//           borderTopWidth: 1,
+//           borderTopColor: COLORS.border,
+//           backgroundColor: COLORS.white,
+//         },
+
+//         tabBarLabelStyle: {
+//           fontSize: 11,
+//           fontWeight: "600",
+//         },
+//       }}
+//     >
+//       <Tabs.Screen
+//         name="index"
+//         options={{
+//           title: "Home",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="home-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="search"
+//         options={{
+//           title: "Search",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="search-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="discover"
+//         options={{
+//           title: "Discover",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="sparkles-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="cart"
+//         options={{
+//           title: "Cart",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="cart-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="profile"
+//         options={{
+//           title: "Profile",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="person-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+//     </Tabs>
+//   );
+// }
+
+
+
+
+
+// import React from "react";
+// import { Tabs } from "expo-router";
+// import { Ionicons } from "@expo/vector-icons";
+
+// import { COLORS } from "../../constants/colors";
+
+// export default function TabsLayout() {
+//   return (
+//     <Tabs
+//       screenOptions={{
+//         headerShown: false,
+
+//         tabBarActiveTintColor: COLORS.primary,
+//         tabBarInactiveTintColor: COLORS.textLight,
+
+//         tabBarStyle: {
+//           height: 68,
+//           paddingTop: 8,
+//           paddingBottom: 8,
+//           borderTopWidth: 1,
+//           borderTopColor: COLORS.border,
+//           backgroundColor: COLORS.white,
+//         },
+
+//         tabBarLabelStyle: {
+//           fontSize: 11,
+//           fontWeight: "600",
+//         },
+//       }}
+//     >
+//       <Tabs.Screen
+//         name="index"
+//         options={{
+//           title: "Home",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="home-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="search"
+//         options={{
+//           title: "Search",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="search-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="discover"
+//         options={{
+//           title: "Discover",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="sparkles-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="cart"
+//         options={{
+//           title: "Cart",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="cart-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="profile"
+//         options={{
+//           title: "Profile",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons
+//               name="person-outline"
+//               size={size}
+//               color={color}
+//             />
+//           ),
+//         }}
+//       />
+//     </Tabs>
+//   );
+// }
+
+
+// import React from "react";
+// import { Tabs } from "expo-router";
+// import { Ionicons } from "@expo/vector-icons";
+
+// import { COLORS } from "../../constants/colors";
+
+// export default function TabsLayout() {
+//   return (
+//     <Tabs
+//       screenOptions={{
+//         headerShown: false,
+//         tabBarActiveTintColor: COLORS.primary,
+//         tabBarInactiveTintColor: COLORS.textLight,
+//         tabBarStyle: {
+//           height: 68,
+//           paddingBottom: 8,
+//           paddingTop: 8,
+//           borderTopWidth: 1,
+//           borderTopColor: COLORS.border,
+//           backgroundColor: COLORS.white,
+//         },
+//         tabBarLabelStyle: {
+//           fontSize: 11,
+//           fontWeight: "600",
+//         },
+//       }}
+//     >
+//       <Tabs.Screen
+//         name="index"
+//         options={{
+//           title: "Home",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons name="home-outline" size={size} color={color} />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="search"
+//         options={{
+//           title: "Search",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons name="search-outline" size={size} color={color} />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="discover"
+//         options={{
+//           title: "Discover",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons name="sparkles-outline" size={size} color={color} />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="cart"
+//         options={{
+//           title: "Cart",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons name="cart-outline" size={size} color={color} />
+//           ),
+//         }}
+//       />
+
+//       <Tabs.Screen
+//         name="profile"
+//         options={{
+//           title: "Profile",
+//           tabBarIcon: ({ color, size }) => (
+//             <Ionicons name="person-outline" size={size} color={color} />
+//           ),
+//         }}
+//       />
+//     </Tabs>
+//   );
+// }

@@ -1,0 +1,16 @@
+export type FlamingoServiceIconName =
+  | "venue"
+  | "canopies"
+  | "chairs"
+  | "tables"
+  | "catering"
+  | "sound"
+  | "entertainment"
+  | "decoration"
+  | "lighting"
+  | "photography"
+  | "videography"
+  | "power"
+  | "security"
+  | "ushers"
+  | "logistics";

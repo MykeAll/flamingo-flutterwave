@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Flamingo",
+    "slug": "flamingo-mobile-learning",
+    "icon": "./assets/branding/flamingo-icon.png",
+    "scheme": "flamingo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF9FB",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.flamingo.events"
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/branding/flamingo-icon.png",
+      "name": "Flamingo",
+      "shortName": "Flamingo"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFF9FB",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "2b0e62e7-bce8-4f5f-b3e3-67e194f25b97"
+      }
+    }
+  }
+}
