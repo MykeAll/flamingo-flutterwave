@@ -1,0 +1,698 @@
+
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import {
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
+
+import { COLORS } from "../../constants/colors";
+
+export default function RegisterScreen() {
+  const router = useRouter();
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [focusedInput, setFocusedInput] = useState("");
+
+  const [formMessage, setFormMessage] = useState("");
+  const [messageType, setMessageType] = useState<"error" | "success">(
+    "error"
+  );
+
+  const handleRegister = () => {
+    setFormMessage("");
+
+    if (
+      !fullName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
+      setMessageType("error");
+      setFormMessage("Please complete all the required fields.");
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email.trim())) {
+      setMessageType("error");
+      setFormMessage("Please enter a valid email address.");
+      return;
+    }
+
+    const phoneDigits = phone.replace(/\D/g, "");
+
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setMessageType("error");
+      setFormMessage("Please enter a valid phone number.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setMessageType("error");
+      setFormMessage("Your password must contain at least 8 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setMessageType("error");
+      setFormMessage("Your passwords do not match.");
+      return;
+    }
+
+    setMessageType("success");
+    setFormMessage(
+      "Your registration form is ready. Account creation will be available when the backend is connected."
+    );
+  };
+
+  const clearMessage = () => {
+    setFormMessage("");
+  };
+
+  function capitalizeWords(value: string): string {
+    return value.replace(/\S+/g, (word) =>
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    );
+  }
+
+  function handlePhoneChange(text: string): void {
+    setPhone(text.replace(/\D/g, "").slice(0, 11));
+    clearMessage();
+  }
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.container}>
+            {/* BRAND */}
+            <View style={styles.brandSection}>
+              <View style={styles.logoContainer}>
+                <Ionicons
+                  name="flower-outline"
+                  size={31}
+                  color={COLORS.white}
+                />
+              </View>
+
+              <Text style={styles.brandName}>FLAMINGO</Text>
+
+              <Text style={styles.brandTagline}>
+                Plan better. Celebrate beautifully.
+              </Text>
+            </View>
+
+            {/* INTRODUCTION */}
+            <View style={styles.headingSection}>
+              <Text style={styles.heading}>Create your account</Text>
+
+              <Text style={styles.description}>
+                Join Flamingo and start planning memorable events with
+                trusted vendors.
+              </Text>
+            </View>
+
+            {/* FORM */}
+            <View style={styles.form}>
+              {/* FULL NAME */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Full name</Text>
+
+                <View
+                  style={[
+                    styles.inputContainer,
+                    focusedInput === "name" && styles.inputFocused,
+                  ]}
+                >
+                  <Ionicons
+                    name="person-outline"
+                    size={20}
+                    color={COLORS.textMuted}
+                  />
+                  
+
+                  {/* <TextInput
+                    style={styles.input}
+                    placeholder="Enter your full name"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={fullName}
+                    onChangeText={(value) => {
+                      setFullName(value);
+                      clearMessage();
+                    }}
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                    autoComplete="name"
+                    onFocus={() => setFocusedInput("name")}
+                    onBlur={() => setFocusedInput("")}
+                    returnKeyType="next"
+                  /> */}
+                  <TextInput value={fullName} onChangeText={(value) => setFullName(capitalizeWords(value))
+                                      }
+                                      placeholder="Enter your full name"
+                                      placeholderTextColor={COLORS.textMuted}
+                                      style={styles.input}
+                                      autoCapitalize="words"
+                                      autoCorrect={false}
+                                      returnKeyType="next"
+                                    />
+                </View>
+              </View>
+
+              {/* EMAIL */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Email address</Text>
+
+                <View
+                  style={[
+                    styles.inputContainer,
+                    focusedInput === "email" && styles.inputFocused,
+                  ]}
+                >
+                  <Ionicons
+                    name="mail-outline"
+                    size={20}
+                    color={COLORS.textMuted}
+                  />
+
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Enter your email address"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={email}
+                    onChangeText={(value) => {
+                      setEmail(value);
+                      clearMessage();
+                    }}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                    onFocus={() => setFocusedInput("email")}
+                    onBlur={() => setFocusedInput("")}
+                    returnKeyType="next"
+                  />
+                </View>
+              </View>
+
+              {/* PHONE */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Phone number</Text>
+
+                <View
+                  style={[
+                    styles.inputContainer,
+                    focusedInput === "phone" && styles.inputFocused,
+                  ]}
+                >
+                  <Ionicons
+                    name="call-outline"
+                    size={20}
+                    color={COLORS.textMuted}
+                  />
+
+<TextInput
+                    value={phone}
+                    onChangeText={handlePhoneChange}
+                    placeholder="08012345678"
+                    placeholderTextColor={COLORS.textMuted}
+                    keyboardType="number-pad"
+                    inputMode="numeric"
+                    style={styles.input}
+                    maxLength={11}
+                    autoCorrect={false}
+                    returnKeyType="next"
+                  />
+                  {/* <TextInput
+                    style={styles.input}
+                    placeholder="Enter your phone number"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={phone}
+                    onChangeText={(value) => {
+                      setPhone(value);
+                      clearMessage();
+                    }}
+                    keyboardType="phone-pad"
+                    autoComplete="tel"
+                    onFocus={() => setFocusedInput("phone")}
+                    onBlur={() => setFocusedInput("")}
+                    returnKeyType="next"
+                  /> */}
+                </View>
+              </View>
+
+              {/* PASSWORD */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Password</Text>
+
+                <View
+                  style={[
+                    styles.inputContainer,
+                    focusedInput === "password" && styles.inputFocused,
+                  ]}
+                >
+                  <Ionicons
+                    name="lock-closed-outline"
+                    size={20}
+                    color={COLORS.textMuted}
+                  />
+
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Create a password"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={password}
+                    onChangeText={(value) => {
+                      setPassword(value);
+                      clearMessage();
+                    }}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                    onFocus={() => setFocusedInput("password")}
+                    onBlur={() => setFocusedInput("")}
+                    returnKeyType="next"
+                  />
+
+                  <Pressable
+                    onPress={() => setShowPassword(!showPassword)}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    <Ionicons
+                      name={
+                        showPassword
+                          ? "eye-off-outline"
+                          : "eye-outline"
+                      }
+                      size={21}
+                      color={COLORS.textMuted}
+                    />
+                  </Pressable>
+                </View>
+
+                <Text style={styles.helperText}>
+                  Use at least 8 characters.
+                </Text>
+              </View>
+
+              {/* CONFIRM PASSWORD */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Confirm password</Text>
+
+                <View
+                  style={[
+                    styles.inputContainer,
+                    focusedInput === "confirmPassword" &&
+                      styles.inputFocused,
+                  ]}
+                >
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={20}
+                    color={COLORS.textMuted}
+                  />
+
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Re-enter your password"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={confirmPassword}
+                    onChangeText={(value) => {
+                      setConfirmPassword(value);
+                      clearMessage();
+                    }}
+                    secureTextEntry={!showConfirmPassword}
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                    onFocus={() => setFocusedInput("confirmPassword")}
+                    onBlur={() => setFocusedInput("")}
+                    returnKeyType="done"
+                    onSubmitEditing={handleRegister}
+                  />
+
+                  <Pressable
+                    onPress={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      showConfirmPassword
+                        ? "Hide confirm password"
+                        : "Show confirm password"
+                    }
+                  >
+                    <Ionicons
+                      name={
+                        showConfirmPassword
+                          ? "eye-off-outline"
+                          : "eye-outline"
+                      }
+                      size={21}
+                      color={COLORS.textMuted}
+                    />
+                  </Pressable>
+                </View>
+              </View>
+
+              {/* CREATE ACCOUNT BUTTON */}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.registerButton,
+                  pressed && styles.buttonPressed,
+                ]}
+                onPress={handleRegister}
+                accessibilityRole="button"
+              >
+                <Text style={styles.registerButtonText}>
+                  Create Account
+                </Text>
+
+                <Ionicons
+                  name="arrow-forward"
+                  size={19}
+                  color={COLORS.white}
+                />
+              </Pressable>
+
+              {/* VALIDATION MESSAGE */}
+              {formMessage !== "" && (
+                <View
+                  style={[
+                    styles.messageContainer,
+                    messageType === "error"
+                      ? styles.errorMessage
+                      : styles.successMessage,
+                  ]}
+                >
+                  <Ionicons
+                    name={
+                      messageType === "error"
+                        ? "alert-circle-outline"
+                        : "checkmark-circle-outline"
+                    }
+                    size={19}
+                    color={
+                      messageType === "error"
+                        ? COLORS.error
+                        : COLORS.success
+                    }
+                  />
+
+                  <Text
+                    style={[
+                      styles.messageText,
+                      {
+                        color:
+                          messageType === "error"
+                            ? COLORS.error
+                            : COLORS.success,
+                      },
+                    ]}
+                  >
+                    {formMessage}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {/* LOGIN NAVIGATION */}
+            <View style={styles.loginSection}>
+              <Text style={styles.loginText}>
+                Already have an account?{" "}
+              </Text>
+
+              <Pressable
+                onPress={() => router.push("/(auth)/login")}
+                accessibilityRole="button"
+              >
+                <Text style={styles.loginLink}>Sign In</Text>
+              </Pressable>
+            </View>
+
+            {/* FOOTER */}
+            <View style={styles.footer}>
+              <View style={styles.footerDivider} />
+
+              <Text style={styles.footerText}>
+                Your events. Your vendors. One place.
+              </Text>
+
+              <Text style={styles.footerCopyright}>
+                © Flamingo Rentals
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+
+  keyboardView: {
+    flex: 1,
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+  },
+
+  container: {
+    flexGrow: 1,
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
+    paddingHorizontal: 25,
+    paddingTop: 30,
+    paddingBottom: 25,
+  },
+
+  brandSection: {
+    alignItems: "center",
+    marginBottom: 32,
+  },
+
+  logoContainer: {
+    width: 62,
+    height: 62,
+    borderRadius: 21,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 11,
+  },
+
+  brandName: {
+    fontSize: 23,
+    fontWeight: "900",
+    letterSpacing: 4,
+    color: COLORS.primaryDark,
+  },
+
+  brandTagline: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 7,
+    letterSpacing: 0.4,
+  },
+
+  headingSection: {
+    marginBottom: 25,
+  },
+
+  heading: {
+    fontSize: 27,
+    fontWeight: "800",
+    color: COLORS.text,
+    letterSpacing: -0.7,
+  },
+
+  description: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 21,
+    color: COLORS.textSecondary,
+  },
+
+  form: {
+    width: "100%",
+  },
+
+  inputGroup: {
+    marginBottom: 17,
+  },
+
+  label: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: COLORS.text,
+    marginBottom: 8,
+  },
+
+  inputContainer: {
+    height: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
+    gap: 11,
+  },
+
+  inputFocused: {
+    borderColor: COLORS.primary,
+    borderWidth: 1.5,
+  },
+
+  input: {
+    flex: 1,
+    // height: "100%",
+    marginHorizontal: 9,
+    paddingVertical: 8,
+    paddingHorizontal: 5,
+    fontSize: 13,
+    color: COLORS.text,
+  },
+
+  helperText: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 7,
+  },
+
+  registerButton: {
+    height: 56,
+    backgroundColor: COLORS.primary,
+    borderRadius: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    marginTop: 10,
+    shadowColor: COLORS.primaryDark,
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 9,
+    elevation: 3,
+  },
+
+  buttonPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.99 }],
+  },
+
+  registerButtonText: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: COLORS.white,
+  },
+
+  messageContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    padding: 13,
+    borderRadius: 12,
+    marginTop: 14,
+  },
+
+  errorMessage: {
+    backgroundColor: COLORS.errorLight,
+  },
+
+  successMessage: {
+    backgroundColor: COLORS.successLight,
+  },
+
+  messageText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: "500",
+  },
+
+  loginSection: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    flexWrap: "wrap",
+    marginTop: 25,
+  },
+
+  loginText: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+  },
+
+  loginLink: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: COLORS.primary,
+  },
+
+  footer: {
+    marginTop: 35,
+    paddingTop: 15,
+    alignItems: "center",
+  },
+
+  footerDivider: {
+    width: 45,
+    height: 3,
+    borderRadius: 5,
+    backgroundColor: COLORS.primaryLight,
+    marginBottom: 15,
+  },
+
+  footerText: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+  },
+
+  footerCopyright: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 8,
+  },
+});

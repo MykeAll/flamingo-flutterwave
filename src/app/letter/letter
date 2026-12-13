@@ -1,0 +1,28 @@
+Hello,
+
+I've started integrating the Flamingo Rentals mobile app authentication APIs.
+
+The registration endpoint is reachable:
+
+`https://flamingo-rentals.vercel.app/api/auth/register`
+
+However, when I submit the registration form through Expo Web (`http://localhost:8081`), the browser blocks the request because of a CORS error.
+
+The browser reports:
+
+`No 'Access-Control-Allow-Origin' header is present on the requested resource.`
+
+Please configure CORS on the backend to:
+
+1. Allow `http://localhost:8081` as an origin during development.
+2. Allow the production mobile-web origin when deployed.
+3. Support OPTIONS preflight requests.
+4. Allow GET, POST, PUT, PATCH, DELETE and OPTIONS methods.
+5. Allow the Content-Type and Authorization headers.
+6. Return the appropriate Access-Control-Allow-Origin, Access-Control-Allow-Methods and Access-Control-Allow-Headers response headers.
+
+Please ensure the CORS configuration applies to the authentication API routes, including registration, login, OTP verification and password recovery.
+
+I will retest the integration once this is deployed.
+
+Thank you.

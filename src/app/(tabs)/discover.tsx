@@ -572,13 +572,19 @@ const styles = StyleSheet.create({
     marginBottom: 23,
   },
 
+  // searchInput: {
+  //   flex: 1,
+  //   fontSize: 13,
+  //   color: COLORS.text,
+  //   paddingVertical: 0,
+  //   outlineStyle: "none",
+  // },
   searchInput: {
-    flex: 1,
-    fontSize: 13,
-    color: COLORS.text,
-    paddingVertical: 0,
-    outlineStyle: "none",
-  },
+  flex: 1,
+  fontSize: 16,
+  color: COLORS.text,
+  paddingVertical: 10,
+},
 
   heroCard: {
     backgroundColor: COLORS.primary,

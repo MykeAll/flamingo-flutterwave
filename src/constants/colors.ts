@@ -1,39 +1,40 @@
-/**
- * Flamingo Rentals brand palette.
- * Values follow Flamingo_Rentals_Project_Handover_Guide.pdf.
- */
+
 export const COLORS = {
-  // Brand
-  primary: "#B60152",
-  primaryDark: "#C40032",
-  primaryLight: "#F8DCE8",
-  primarySoft: "#FCEBF2",
+  // Primary Flamingo brand colours
+  primary: "#A94F70",
+  primaryDark: "#873D59",
+  primaryLight: "#EBD3DD",
+  primarySoft: "#F6EAF0",
 
-  // Neutral supporting tone (not a decorative accent)
+  // Secondary colours
   secondary: "#737373",
-  secondaryLight: "#FFF6F9",
+  secondaryLight: "#F8F1F4",
 
-  // Status colours: reserved for meaningful status indicators
+  // Status colours
   success: "#0D8C47",
   successLight: "#E8F7EF",
+
   warning: "#F4B942",
   warningLight: "#FFF6DF",
+
   error: "#D32F2F",
   errorLight: "#FDECEC",
 
-  // Surfaces
-  background: "#FFF9FB",
+  // Backgrounds and surfaces
+  background: "#FFFAFC",
   surface: "#FFFFFF",
-  backgroundSelected: "#FCEBF2",
+  backgroundSelected: "#F6EAF0",
 
   // Text
   text: "#29232A",
   textSecondary: "#737373",
-  textMuted: "#737373",
-  textLight: "#737373",
+  textMuted: "#888088",
+  textLight: "#888088",
 
-  // Borders and base
-  border: "#F0E3E9",
+  // Borders
+  border: "#EEDFE6",
+
+  // Neutral colours
   white: "#FFFFFF",
   black: "#000000",
 } as const;

@@ -1,12 +1,15 @@
-// import { CartProvider } from "@/context/CartContext";
+
+import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { CheckoutProvider } from "@/context/CheckoutContext";
+
 import {
   DarkTheme,
   DefaultTheme,
   Stack,
   ThemeProvider,
 } from "expo-router";
+
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useState } from "react";
 import { useColorScheme, View } from "react-native";
@@ -31,29 +34,33 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
   }, []);
 
-  // return (
-  //   <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-  //     <View style={{ flex: 1 }}>
-  //       <Stack
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <CartProvider>
-        <CheckoutProvider>
-          <View style={{ flex: 1 }}>
-            <Stack screenOptions={{
-                headerShown: false,
-              }}
-          >
-            <Stack.Screen name="(tabs)" />
-            {/* <Stack.Screen name="events" /> */}
-          </Stack>
+    <ThemeProvider
+      value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+    >
+      <AuthProvider>
+        <CartProvider>
+          <CheckoutProvider>
+            <View style={{ flex: 1 }}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                }}
+              >
+                <Stack.Screen name="(auth)" />
+                <Stack.Screen name="(tabs)" />
+              </Stack>
 
-            {showLoader && (
-              <FlamingoLoader fullscreen message="Preparing your experience..." />
-            )}
-          </View>
-        </CheckoutProvider>
-      </CartProvider>
+              {showLoader && (
+                <FlamingoLoader
+                  fullscreen
+                  message="Preparing your experience..."
+                />
+              )}
+            </View>
+          </CheckoutProvider>
+        </CartProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
