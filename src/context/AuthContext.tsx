@@ -41,6 +41,61 @@ type AuthContextValue = {
   logout: () => Promise<void>;
 };
 
+class AuthRequestError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "AuthRequestError";
+    this.status = status;
+  }
+}
+
+// --------------------------------------------------
+// RESPONSE HELPERS
+// --------------------------------------------------
+
+async function readResponse(response: Response): Promise<any> {
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
+function getResponseMessage(
+  data: any,
+  fallback: string
+): string {
+  return (
+    data?.message ||
+    data?.error ||
+    data?.data?.message ||
+    fallback
+  );
+}
+
+function getResponseUser(data: any): AuthUser | null {
+  const user = data?.user ?? data?.data?.user ?? null;
+
+  if (!user || typeof user !== "object" || Array.isArray(user)) {
+    return null;
+  }
+
+  return user as AuthUser;
+}
+
+function getResponseToken(data: any): string | null {
+  const token =
+    data?.sessionToken ??
+    data?.data?.sessionToken ??
+    null;
+
+  return typeof token === "string" && token.trim()
+    ? token
+    : null;
+}
+
 // --------------------------------------------------
 // STORAGE HELPERS
 // --------------------------------------------------
@@ -90,6 +145,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   // ----------------------------------------------
+  // CLEAR LOCAL SESSION
+  // ----------------------------------------------
+
+  const clearSession = useCallback(async () => {
+    try {
+      await removeStoredToken();
+    } finally {
+      setSessionToken(null);
+      setUser(null);
+    }
+  }, []);
+
+  // ----------------------------------------------
   // GET CURRENT USER
   // ----------------------------------------------
 
@@ -102,32 +170,74 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
 
-    const data = await response.json();
+    const data = await readResponse(response);
 
     if (!response.ok) {
-      throw new Error(data.message || "Unable to verify your session.");
+      throw new AuthRequestError(
+        getResponseMessage(data, "Unable to verify your session."),
+        response.status
+      );
     }
 
-    const currentUser = data.user ?? data.data?.user ?? null;
+    const currentUser = getResponseUser(data);
 
-    if (!currentUser || typeof currentUser !== "object") {
-      throw new Error("The server did not return valid customer information.");
+    if (!currentUser) {
+      throw new Error(
+        "The server did not return valid customer information."
+      );
     }
 
-    return currentUser as AuthUser;
+    return currentUser;
   }, []);
+
+  // ----------------------------------------------
+  // HANDLE SESSION VERIFICATION ERRORS
+  // ----------------------------------------------
+
+  const handleSessionError = useCallback(
+    async (error: unknown) => {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to verify your session.";
+
+      // Only remove the session when the backend
+      // explicitly rejects the token.
+      if (
+        error instanceof AuthRequestError &&
+        (error.status === 401 || error.status === 403)
+      ) {
+        try {
+          await clearSession();
+        } catch (storageError) {
+          console.error("Unable to clear expired session:", storageError);
+        }
+
+        setAuthError("Your session has expired. Please sign in again.");
+        return;
+      }
+
+      // Keep the saved token during temporary network,
+      // server, or unexpected response errors.
+      setAuthError(message);
+    },
+    [clearSession]
+  );
 
   // ----------------------------------------------
   // RESTORE EXISTING SESSION
   // ----------------------------------------------
 
   const restoreSession = useCallback(async () => {
+    setIsLoading(true);
+
     try {
       const savedToken = await getStoredToken();
 
       if (!savedToken) {
         setUser(null);
         setSessionToken(null);
+        setAuthError(null);
         return;
       }
 
@@ -135,29 +245,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         const currentUser = await fetchCurrentUser(savedToken);
+
         setUser(currentUser);
         setAuthError(null);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Session verification failed.";
-
-        // Only clear the token when the server explicitly
-        // rejects the session.
-        if (message.toLowerCase().includes("unauthorized")) {
-          await removeStoredToken();
-          setSessionToken(null);
-          setUser(null);
-        } else {
-          setAuthError(message);
-        }
+        await handleSessionError(error);
       }
     } catch (error) {
       console.error("Session restoration failed:", error);
-      setAuthError("Unable to restore your session.");
+      setAuthError(
+        "Unable to access your saved session. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
-  }, [fetchCurrentUser]);
+  }, [fetchCurrentUser, handleSessionError]);
 
   useEffect(() => {
     restoreSession();
@@ -171,35 +273,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string) => {
       setAuthError(null);
 
-      const response = await fetch(
-        `${API_BASE_URL}/api/auth/mobile/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: email.trim().toLowerCase(),
-            password,
-          }),
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/api/auth/mobile/login`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: email.trim().toLowerCase(),
+              password,
+            }),
+          }
+        );
+
+        const data = await readResponse(response);
+
+        if (!response.ok || data.success === false) {
+          throw new Error(
+            getResponseMessage(data, "Login failed. Please try again.")
+          );
         }
-      );
 
-      const data = await response.json();
+        const token = getResponseToken(data);
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Login failed. Please try again.");
+        if (!token) {
+          throw new Error(
+            "The server did not return a session token."
+          );
+        }
+
+        await setSession(token, getResponseUser(data));
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to sign in. Please try again.";
+
+        setAuthError(message);
+        throw error instanceof Error ? error : new Error(message);
       }
-
-      if (!data.sessionToken) {
-        throw new Error("The server did not return a session token.");
-      }
-
-      await saveStoredToken(data.sessionToken);
-
-      setSessionToken(data.sessionToken);
-      setUser(data.user ?? null);
-      setAuthError(null);
     },
     []
   );
@@ -210,30 +324,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setSession = useCallback(
     async (token: string, verifiedUser?: AuthUser | null) => {
-      if (!token) {
+      if (!token || !token.trim()) {
         throw new Error("A valid session token is required.");
       }
 
+      // Save the token before updating authentication state.
       await saveStoredToken(token);
 
       setSessionToken(token);
       setUser(verifiedUser ?? null);
       setAuthError(null);
 
+      // If the verification response didn't include a user,
+      // retrieve the account information from the backend.
       if (!verifiedUser) {
         try {
           const currentUser = await fetchCurrentUser(token);
+
           setUser(currentUser);
+          setAuthError(null);
         } catch (error) {
+          const isRejectedSession =
+            error instanceof AuthRequestError &&
+            (error.status === 401 || error.status === 403);
+
+          if (isRejectedSession) {
+            await handleSessionError(error);
+            throw error;
+          }
+
+          // The token remains saved if this is a temporary
+          // network/server problem. The user can retry loading
+          // their account information later.
           setAuthError(
             error instanceof Error
               ? error.message
-              : "Unable to load your account."
+              : "Your session was saved, but your account could not be loaded."
           );
         }
       }
     },
-    [fetchCurrentUser]
+    [fetchCurrentUser, handleSessionError]
   );
 
   // ----------------------------------------------
@@ -246,10 +377,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const currentUser = await fetchCurrentUser(sessionToken);
-    setUser(currentUser);
-    setAuthError(null);
-  }, [sessionToken, fetchCurrentUser]);
+    try {
+      const currentUser = await fetchCurrentUser(sessionToken);
+
+      setUser(currentUser);
+      setAuthError(null);
+    } catch (error) {
+      await handleSessionError(error);
+      throw error;
+    }
+  }, [sessionToken, fetchCurrentUser, handleSessionError]);
 
   // ----------------------------------------------
   // LOGOUT
@@ -258,14 +395,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const token = sessionToken;
 
-    // Clear local authentication immediately.
-    await removeStoredToken();
+    // Clear local authentication first.
+    try {
+      await clearSession();
+      setAuthError(null);
+    } catch (error) {
+      console.error("Unable to clear local session:", error);
+      setAuthError("Unable to clear your saved session. Please try again.");
+      throw error;
+    }
 
-    setSessionToken(null);
-    setUser(null);
-    setAuthError(null);
-
-    // Invalidate the server session.
+    // Notify the backend after local logout.
+    // A network failure must not restore local authentication.
     if (token) {
       try {
         await fetch(`${API_BASE_URL}/api/auth/mobile/logout`, {
@@ -280,7 +421,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error("Server logout request failed:", error);
       }
     }
-  }, [sessionToken]);
+  }, [sessionToken, clearSession]);
 
   // ----------------------------------------------
   // CONTEXT VALUE
@@ -291,7 +432,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       sessionToken,
       isLoading,
-      isAuthenticated: Boolean(sessionToken && user),
+
+      // A saved token represents an active local session.
+      // The backend clears it when it explicitly rejects it.
+      // This also prevents temporary network failures from
+      // automatically redirecting returning users to Login.
+      isAuthenticated: Boolean(sessionToken),
+
       authError,
       signIn,
       setSession,

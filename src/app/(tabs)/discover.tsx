@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Image,
   Pressable,
@@ -12,98 +12,11 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { COLORS } from "../../constants/colors";
 
-/* =========================================================
-   LISTING DATA
-
-   These are the four listings already defined in:
-   src/app/listing/[id].tsx
-
-   Keep their IDs consistent with the details screen.
-========================================================= */
-
-type Listing = {
-  id: string;
-  title: string;
-  category: string;
-  vendor: string;
-  location: string;
-  rating: string;
-  reviews: string;
-  price: string;
-  image: string;
-  verified: boolean;
-};
-
-const LISTINGS: Listing[] = [
-  {
-    id: "1",
-    title: "Royal Event Canopy & Chair Package",
-    category: "Canopies & Chairs",
-    vendor: "Royal Events & Rentals",
-    location: "Lagos",
-    rating: "4.8",
-    reviews: "320",
-    price: "₦300,000",
-    image:
-      "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85",
-    verified: true,
-  },
-  {
-    id: "2",
-    title: "Premium Event Catering Service",
-    category: "Catering",
-    vendor: "Tasty Bites Catering",
-    location: "Lagos",
-    rating: "4.9",
-    reviews: "280",
-    price: "₦100,000",
-    image:
-      "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=1200&q=85",
-    verified: true,
-  },
-  {
-    id: "3",
-    title: "Professional DJ & Sound Package",
-    category: "Sound & DJ",
-    vendor: "VibeTunes Events",
-    location: "Lagos",
-    rating: "4.7",
-    reviews: "190",
-    price: "₦200,000",
-    image:
-      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=85",
-    verified: true,
-  },
-  {
-    id: "4",
-    title: "Elegant Wedding Decoration Package",
-    category: "Decor",
-    vendor: "Flamingo Decor Studio",
-    location: "Lagos",
-    rating: "4.8",
-    reviews: "156",
-    price: "₦180,000",
-    image:
-      "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=85",
-    verified: true,
-  },
-];
-
-/* =========================================================
-   CATEGORIES
-========================================================= */
-
-const CATEGORIES = [
-  "All",
-  "Canopies & Chairs",
-  "Catering",
-  "Sound & DJ",
-  "Decor",
-];
+import { LISTINGS, LISTING_CATEGORIES, type Listing } from "../../constants/listings";
 
 /* =========================================================
    DISCOVER SCREEN
@@ -111,10 +24,32 @@ const CATEGORIES = [
 
 export default function DiscoverScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    search?: string | string[];
+    category?: string | string[];
+  }>();
   const { width } = useWindowDimensions();
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+
+  // Apply search/category filters passed from the Home screen.
+  useEffect(() => {
+    const incomingSearch = Array.isArray(params.search)
+      ? params.search[0] ?? ""
+      : params.search ?? "";
+
+    const incomingCategory = Array.isArray(params.category)
+      ? params.category[0] ?? "All"
+      : params.category ?? "All";
+
+    setSearch(incomingSearch);
+    setActiveCategory(
+      LISTING_CATEGORIES.includes(incomingCategory)
+        ? incomingCategory
+        : "All"
+    );
+  }, [params.search, params.category]);
 
   const contentWidth = Math.min(width - 40, 1120);
   const columns = width < 360 ? 1 : 2;
@@ -381,7 +316,7 @@ export default function DiscoverScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.categoryScroll}
           >
-            {CATEGORIES.map((category) => {
+            {LISTING_CATEGORIES.map((category) => {
               const selected =
                 activeCategory === category;
 

@@ -16,82 +16,40 @@ import { COLORS } from "../../constants/colors";
 
 const { width } = Dimensions.get("window");
 
+import { LISTINGS } from "../../constants/listings";
+
 /* =========================================================
-   CATEGORIES
+   HOME CATEGORIES
+
+   Category IDs match the shared listing categories so the
+   Home and Discover screens use the same marketplace data.
 ========================================================= */
 
 const categories = [
-  {
-    id: "venues",
-    name: "Venues",
-    icon: "⌂",
-  },
-  {
-    id: "catering",
-    name: "Catering",
-    icon: "♨",
-  },
-  {
-    id: "sound",
-    name: "Sound",
-    icon: "♫",
-  },
-  {
-    id: "decor",
-    name: "Decor",
-    icon: "✿",
-  },
-  {
-    id: "talent",
-    name: "Talent",
-    icon: "★",
-  },
-  {
-    id: "photography",
-    name: "Photography",
-    icon: "◉",
-  },
+  { id: "Canopies & Chairs", name: "Canopies", icon: "⌂" },
+  { id: "Catering", name: "Catering", icon: "♨" },
+  { id: "Sound & DJ", name: "Sound", icon: "♫" },
+  { id: "Decor", name: "Decor", icon: "✿" },
 ];
 
 /* =========================================================
    FEATURED VENDORS
+
+   Derived from the shared listings source.
 ========================================================= */
 
-const vendors = [
-  {
-    id: "1",
-    name: "Royal Events & Rentals",
-    category: "Canopies & Chairs",
-    rating: "4.8",
-    reviews: "320",
-    location: "Lagos",
-    price: "₦300,000",
-    image:
-      "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "2",
-    name: "Tasty Bites Catering",
-    category: "Catering",
-    rating: "4.9",
-    reviews: "280",
-    location: "Lagos",
-    price: "₦100,000",
-    image:
-      "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "3",
-    name: "VibeTunes Events",
-    category: "Sound & DJ",
-    rating: "4.7",
-    reviews: "190",
-    location: "Lagos",
-    price: "₦200,000",
-    image:
-      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80",
-  },
-];
+const vendors = LISTINGS.map((listing) => ({
+  id: listing.id,
+  name: listing.vendor,
+  category: listing.category,
+  title: listing.title,
+  rating: listing.rating,
+  reviews: listing.reviews,
+  location: listing.location,
+  price: listing.price,
+  image: listing.image,
+  verified: listing.verified,
+}));
 
 /* =========================================================
    FLAMINGO BRAND CAROUSEL
@@ -217,6 +175,22 @@ export default function HomeScreen() {
         : [...current, id],
     );
   };
+    /* -------------------------------------------------------
+     HOME SEARCH
+  ------------------------------------------------------- */
+
+  const handleSearch = () => {
+    router.push({
+      pathname: "/(tabs)/discover",
+      params: {
+        search: search.trim(),
+        category:
+          selectedCategory === "all"
+            ? "All"
+            : selectedCategory,
+      },
+    });
+  };
 
   /* -------------------------------------------------------
      FILTER VENDORS
@@ -225,14 +199,18 @@ export default function HomeScreen() {
   const filteredVendors = vendors.filter((vendor) => {
     const searchText = search.trim().toLowerCase();
 
-    if (!searchText) {
-      return true;
-    }
+    const matchesCategory =
+      selectedCategory === "all" ||
+      vendor.category === selectedCategory;
 
-    return (
+    const matchesSearch =
+      !searchText ||
       vendor.name.toLowerCase().includes(searchText) ||
-      vendor.category.toLowerCase().includes(searchText)
-    );
+      vendor.title.toLowerCase().includes(searchText) ||
+      vendor.category.toLowerCase().includes(searchText) ||
+      vendor.location.toLowerCase().includes(searchText);
+
+    return matchesCategory && matchesSearch;
   });
 
   /* =========================================================
@@ -302,9 +280,17 @@ export default function HomeScreen() {
           ================================================= */}
 
           <View style={styles.searchContainer}>
-            <Text style={styles.searchIcon}>⌕</Text>
+            {/* <Text style={styles.searchIcon}>⌕</Text> */}
+            <Pressable
+  onPress={handleSearch}
+  accessibilityRole="button"
+  accessibilityLabel="Search listings"
+  hitSlop={10}
+>
+  <Text style={styles.searchIcon}>⌕</Text>
+</Pressable>
 
-            <TextInput
+            {/* <TextInput
               value={search}
               onChangeText={setSearch}
               placeholder="Search venues, catering, decor..."
@@ -313,7 +299,18 @@ export default function HomeScreen() {
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
-            />
+            /> */}
+            <TextInput
+  value={search}
+  onChangeText={setSearch}
+  placeholder="Search venues, catering, decor..."
+  placeholderTextColor="#96919F"
+  style={styles.searchInput}
+  autoCorrect={false}
+  autoCapitalize="none"
+  returnKeyType="search"
+  onSubmitEditing={handleSearch}
+/>
 
             <Pressable style={styles.filterButton}>
               <Text style={styles.filterIcon}>☷</Text>
@@ -467,7 +464,18 @@ export default function HomeScreen() {
               Explore categories
             </Text>
 
-            <Pressable>
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: "/(tabs)/discover",
+                  params: {
+                    category:
+                      selectedCategory === "all" ? "All" : selectedCategory,
+                  },
+                })
+              }
+              hitSlop={10}
+            >
               <Text style={styles.seeAll}>See all</Text>
             </Pressable>
           </View>
@@ -627,7 +635,12 @@ export default function HomeScreen() {
             </View>
 
             <Pressable
-  onPress={() => router.push("/(tabs)/discover")}
+  onPress={() =>
+    router.push({
+      pathname: "/(tabs)/discover",
+      params: { search },
+    })
+  }
   hitSlop={10}
 >
   <Text style={styles.seeAll}>
